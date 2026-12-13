@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QNX 8.0 BuildCraft — Interactive IFS Builder & Codelab</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #263248;
+      --accent: #00d2ff;
+      --accent-2: #3a7bd5;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.35rem;
+      background: linear-gradient(90deg, var(--accent), #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      background: rgba(0, 210, 255, 0.12);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .tabs {
+      max-width: 1180px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #06101d;
+      border-color: transparent;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 16px auto;
+      padding: 0 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); }
+    .mod-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 500px) { .mod-list { grid-template-columns: 1fr; } }
+    .mod-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .mod-item input { margin-top: 3px; accent-color: var(--accent); }
+    .mod-title { font-size: 0.86rem; font-weight: 600; color: #f1f5f9; }
+    .mod-desc { font-size: 0.75rem; color: var(--muted); }
+    .alerts { margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .alert {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .alert.ok { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .alert.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .alert.err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #06101d;
+      border: none;
+    }
+    pre {
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #bae6fd;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 440px;
+    }
+    .hidden { display: none; }
+    .step-box {
+      background: var(--panel-2);
+      border-left: 3px solid var(--accent);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .step-box h3 { font-size: 0.96rem; margin-bottom: 4px; color: #f8fafc; }
+    .step-box p { font-size: 0.85rem; color: var(--muted); }
+    .cmd-inline {
+      display: block;
+      background: #070a10;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>QNX 8.0 BuildCraft Studio</h1>
+        <p>Host-Based QNX Neutrino RTOS IFS Buildfile Generator, Dependency Linter &amp; Codelab</p>
+      </div>
+      <span class="badge">QNX SDP 8.0 Compatible</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('builder', this)">1. IFS Buildfile Studio</button>
+    <button class="tab-btn" onclick="switchTab('makefile', this)">2. QCC Cross-Compile Makefile</button>
+    <button class="tab-btn" onclick="switchTab('codelab', this)">3. QNX 8.0 Codelab Guide</button>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: BUILDER -->
+    <div id="tab-builder" class="grid">
+      <div class="card">
+        <h2>Target &amp; Quick Presets</h2>
+        <div class="presets">
+          <button class="preset-btn" onclick="applyPreset('qemu')">QEMU x86_64 Minimal</button>
+          <button class="preset-btn" onclick="applyPreset('rpi4')">Raspberry Pi 4 Robotics</button>
+          <button class="preset-btn" onclick="applyPreset('net')">Networked Edge Node</button>
+        </div>
+
+        <div class="form-group">
+          <label for="targetArch">Target Hardware / Architecture</label>
+          <select id="targetArch" onchange="generateBuild()">
+            <option value="x86_64-qemu">QEMU Virtual Machine (x86_64)</option>
+            <option value="aarch64le-rpi4">Raspberry Pi 4 Model B (aarch64le)</option>
+            <option value="aarch64le-generic">Generic ARM64 Embedded Board (aarch64le)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="appName">User Application Binary Name</label>
+          <input type="text" id="appName" value="sensor_node" oninput="generateBuild()" />
+        </div>
+
+        <div class="form-group">
+          <label>QNX 8.0 System Components &amp; Managers</label>
+          <div class="mod-list">
+            <label class="mod-item">
+              <input type="checkbox" id="mod-kernel" checked disabled />
+              <div>
+                <div class="mod-title">procnto-smp-instr</div>
+                <div class="mod-desc">QNX 8.0 Microkernel &amp; Process Manager (Required)</div>
+              </div>
+            </label>
+            <label class="mod-item">
+              <input type="checkbox" id="mod-slogger2" checked onchange="generateBuild()" />
+              <div>
+                <div class="mod-title">slogger2</div>
+                <div class="mod-desc">System logging daemon (Recommended)</div>
+              </div>
+            </label>
+            <label class="mod-item">
+              <input type="checkbox" id="mod-serial" checked onchange="generateBuild()" />
+              <div>
+                <div class="mod-title">devc-ser8250 / pl011</div>
+                <div class="mod-desc">Serial console driver for shell I/O</div>
+              </div>
+            </label>
+            <label class="mod-item">
+              <input type="checkbox" id="mod-shell" checked onchange="generateBuild()" />
+              <div>
+                <div class="mod-title">ksh &amp; coreutils</div>
+                <div class="mod-desc">QNX Korn shell, ls, pidin, slay</div>
+              </div>
+            </label>
+            <label class="mod-item">
+              <input type="checkbox" id="mod-iosock" checked onchange="generateBuild()" />
+              <div>
+                <div class="mod-title">io-sock (FreeBSD Stack)</div>
+                <div class="mod-desc">QNX 8.0 high-speed networking stack</div>
+              </div>
+            </label>
+            <label class="mod-item">
+              <input type="checkbox" id="mod-dhcp" onchange="generateBuild()" />
+              <div>
+                <div class="mod-title">dhclient &amp; ifconfig</div>
+                <div class="mod-desc">Auto IP configuration (Requires io-sock)</div>
+              </div>
+            </label>
+            <label class="mod-item">
+              <input type="checkbox" id="mod-ssh" onchange="generateBuild()" />
+              <div>
+                <div class="mod-title">qconn Remote Debug</div>
+                <div class="mod-desc">Momentics IDE target agent</div>
+              </div>
+            </label>
+            <label class="mod-item">
+              <input type="checkbox" id="mod-gpio" onchange="generateBuild()" />
+              <div>
+                <div class="mod-title">I2C / GPIO Manager</div>
+                <div class="mod-desc">Hardware sensor bus drivers</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Generated QNX 8.0 .build File <span class="badge" id="estSize">~14.2 MB IFS</span></h2>
+        <div class="alerts" id="validationBox"></div>
+        <div class="actions">
+          <button class="btn primary" onclick="copyText('buildOutput', this)">Copy .build File</button>
+          <button class="btn" onclick="downloadFile('qnx80_system.build', 'buildOutput')">Download .build</button>
+          <button class="btn" onclick="copyText('mkifsCmd', this)">Copy mkifs Command</button>
+        </div>
+        <pre id="buildOutput"></pre>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Host Build Command (Run after sourcing qnxsdp-env.sh)</label>
+          <pre id="mkifsCmd" style="padding:10px; color:#34d399;"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-makefile" class="hidden">
+      <div class="card">
+        <h2>QNX 8.0 Cross-Compilation Makefile (qcc)</h2>
+        <div class="actions">
+          <button class="btn primary" onclick="copyText('makefileOutput', this)">Copy Makefile</button>
+          <button class="btn" onclick="downloadFile('Makefile', 'makefileOutput')">Download Makefile</button>
+        </div>
+        <pre id="makefileOutput"></pre>
+      </div>
+      <div class="card">
+        <h2>Starter QNX 8.0 Real-Time C App (main.c)</h2>
+        <div class="actions">
+          <button class="btn primary" onclick="copyText('cCodeOutput', this)">Copy main.c</button>
+          <button class="btn" onclick="downloadFile('main.c', 'cCodeOutput')">Download main.c</button>
+        </div>
+        <pre id="cCodeOutput"></pre>
+      </div>
+    </div>
+
+    <div id="tab-codelab" class="hidden">
+      <div class="card">
+        <h2>Step-by-Step Codelab: Host .build File to Running QNX 8.0 QEMU Image</h2>
+        <div class="step-box">
+          <h3>Step 1: Initialize QNX SDP 8.0 Host Environment</h3>
+          <p>Install QNX Software Development Platform 8.0 (via QNX Everywhere) and load environment variables:</p>
+          <code class="cmd-inline">source ~/qnx800/qnxsdp-env.sh</code>
+        </div>
+        <div class="step-box">
+          <h3>Step 2: Cross-Compile Your Application with qcc</h3>
+          <p>Save the generated Makefile and main.c from Tab 2 into your project directory and compile:</p>
+          <code class="cmd-inline">make clean &amp;&amp; make</code>
+        </div>
+        <div class="step-box">
+          <h3>Step 3: Generate the Bootable QNX Image File System (IFS)</h3>
+          <p>Download qnx80_system.build from Tab 1 and run mkifs to pack the microkernel and binary:</p>
+          <code class="cmd-inline">mkifs -v qnx80_system.build qnx80-ifs.bin</code>
+        </div>
+        <div class="step-box">
+          <h3>Step 4: Boot QNX 8.0 Instantly in QEMU</h3>
+          <p>Launch your custom QNX 8.0 RTOS image in QEMU and verify processes with pidin:</p>
+          <code class="cmd-inline">qemu-system-x86_64 -m 1G -smp 2 -nographic -kernel qnx80-ifs.bin</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-builder').classList.add('hidden');
+      document.getElementById('tab-makefile').classList.add('hidden');
+      document.getElementById('tab-codelab').classList.add('hidden');
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+    }
+
+    function applyPreset(type) {
+      const isRpi = type === 'rpi4';
+      const hasNet = type === 'rpi4' || type === 'net';
+      document.getElementById('targetArch').value = isRpi ? 'aarch64le-rpi4' : 'x86_64-qemu';
+      document.getElementById('mod-slogger2').checked = true;
+      document.getElementById('mod-serial').checked = true;
+      document.getElementById('mod-shell').checked = true;
+      document.getElementById('mod-iosock').checked = hasNet;
+      document.getElementById('mod-dhcp').checked = hasNet;
+      document.getElementById('mod-ssh').checked = hasNet;
+      document.getElementById('mod-gpio').checked = isRpi;
+      generateBuild();
+    }
+
+    function generateBuild() {
+      const arch = document.getElementById('targetArch').value;
+      const app = (document.getElementById('appName').value || 'sensor_node').replace(/[^a-zA-Z0-9_-]/g, '');
+      const slogger = document.getElementById('mod-slogger2').checked;
+      const serial = document.getElementById('mod-serial').checked;
+      const shell = document.getElementById('mod-shell').checked;
+      const iosock = document.getElementById('mod-iosock').checked;
+      const dhcp = document.getElementById('mod-dhcp').checked;
+      const ssh = document.getElementById('mod-ssh').checked;
+      const gpio = document.getElementById('mod-gpio').checked;
+
+      const isArm = arch.startsWith('aarch64');
+      const cpuTag = isArm ? 'aarch64le' : 'x86_64';
+      const bootLine = arch === 'x86_64-qemu' ? '[virtual=x86_64,multiboot] boot = {' : arch === 'aarch64le-rpi4' ? '[virtual=aarch64le,raw] boot = {' : '[virtual=aarch64le,binary] boot = {';
+      const startupBin = arch === 'x86_64-qemu' ? 'startup-x86-64 -v' : arch === 'aarch64le-rpi4' ? 'startup-bcm2711-rpi4 -v' : 'startup-aarch64 -v';
+      const serialBin = isArm ? 'devc-serpl011' : 'devc-ser8250';
+      const serialArgs = isArm ? '-e -F -b115200 0xfe201000^2,153' : '-e -b115200';
+
+      const alerts = [];
+      if (dhcp && !iosock) alerts.push({ type: 'err', msg: 'Dependency Error: dhclient requires io-sock networking stack enabled.' });
+      if (ssh && !iosock) alerts.push({ type: 'err', msg: 'Dependency Error: qconn requires io-sock networking stack enabled.' });
+      if (!slogger) alerts.push({ type: 'warn', msg: 'Warning: slogger2 is disabled. Drivers cannot log diagnostics.' });
+      if (!serial || !shell) alerts.push({ type: 'warn', msg: 'Headless Mode: Without serial driver + ksh, no interactive console.' });
+      if (alerts.length === 0) alerts.push({ type: 'ok', msg: 'Valid QNX 8.0 IFS Configuration: All runtime dependencies satisfied.' });
+
+      document.getElementById('validationBox').innerHTML = alerts.map(a => `<div class="alert ${a.type}">${a.msg}</div>`).join('');
+
+      let sizeMb = 6.5 + (slogger?0.6:0) + (serial?0.4:0) + (shell?2.8:0) + (iosock?4.2:0) + (dhcp?0.9:0) + (ssh?3.4:0) + (gpio?0.7:0);
+      document.getElementById('estSize').textContent = `~${sizeMb.toFixed(1)} MB IFS`;
+
+      let script = `# QNX Neutrino RTOS 8.0 Image File System (.build)\n# Generated by QNX 8.0 BuildCraft Studio | Target: ${arch}\n\n`;
+      script += `${bootLine}\n    ${startupBin}\n    PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr -v\n}\n\n`;
+      script += `[+script] startup-script = {\n    procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2\n`;
+      if (slogger) script += `    slogger2 &\n    waitfor /dev/slog2\n`;
+      if (serial) script += `    ${serialBin} ${serialArgs} &\n    waitfor /dev/ser1\n    reopen /dev/ser1\n`;
+      if (iosock) script += `    io-sock -d ${isArm ? 'genet' : 'vtnet'} &\n    waitfor /dev/socket\n`;
+      if (dhcp && iosock) script += `    dhclient -nw ${isArm ? 'genet0' : 'vtnet0'}\n`;
+      if (ssh && iosock) script += `    qconn &\n`;
+      if (gpio) script += `    i2c-bcm2711 &\n`;
+      script += `    /proc/boot/${app} &\n`;
+      if (shell && serial) script += `    [+session] ksh &\n`;
+      script += `}\n\n[type=link] /bin/sh=/proc/boot/ksh\n[type=link] /dev/console=/dev/ser1\n[type=link] /tmp=/dev/shmem\n\n`;
+      script += `libc.so\nlibm.so\n${slogger ? 'libslog2.so\n' : ''}${iosock ? 'libsocket.so\n' : ''}\n[data=c]\n`;
+      if (slogger) script += `slogger2\n`;
+      if (serial) script += `${serialBin}\n`;
+      if (shell) script += `ksh\nls\npidin\nslay\nuname\n`;
+      if (iosock) script += `io-sock\n${isArm ? 'devs-genet.so' : 'devs-vtnet.so'}\nifconfig\nping\n`;
+      if (dhcp) script += `dhclient\n`;
+      if (ssh) script += `qconn\n`;
+      if (gpio) script += `i2c-bcm2711\n`;
+      script += `\n# User Application Binary\n${app}=./build/${cpuTag}/${app}\n`;
+
+      document.getElementById('buildOutput').textContent = script;
+      document.getElementById('mkifsCmd').textContent = `mkifs -v -r $QNX_TARGET/${cpuTag} qnx80_system.build qnx80-${cpuTag}.ifs`;
+
+      const qccTarget = isArm ? 'gcc_ntoaarch64le' : 'gcc_ntox86_64';
+      document.getElementById('makefileOutput').textContent = `CC = qcc\nTARGET = ${qccTarget}\nCFLAGS = -V$(TARGET) -O2 -Wall -g\nLDFLAGS = -V$(TARGET)${slogger ? ' -lslog2' : ''}\nOUT_DIR = build/${cpuTag}\nBIN = $(OUT_DIR)/${app}\n\nall: $(BIN)\n\n$(BIN): main.c\n\tmkdir -p $(OUT_DIR)\n\t$(CC) $(CFLAGS) main.c -o $(BIN) $(LDFLAGS)\n\nclean:\n\trm -rf build\n`;
+
+      document.getElementById('cCodeOutput').textContent = `/* QNX Neutrino 8.0 Real-Time Pulse Loop (${app}) */\n#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/neutrino.h>\n#include <sys/netmgr.h>\n\n#define PULSE_CODE_TICK (_PULSE_CODE_MINAVAIL + 1)\n\nint main(void) {\n    int chid = ChannelCreate(0);\n    if (chid == -1) { perror("ChannelCreate"); return EXIT_FAILURE; }\n    int coid = ConnectAttach(ND_LOCAL_NODE, 0, chid, _NTO_SIDE_CHANNEL, 0);\n    struct sigevent event;\n    SIGEV_PULSE_INIT(&event, coid, SIGEV_PULSE_PRIO_INHERIT, PULSE_CODE_TICK, 0);\n    timer_t timer_id;\n    timer_create(CLOCK_MONOTONIC, &event, &timer_id);\n    struct itimerspec itime = { .it_value = {1, 0}, .it_interval = {1, 0} };\n    timer_settime(timer_id, 0, &itime, NULL);\n    printf("[QNX 8.0] ${app} running on channel %d\\n", chid);\n    struct _pulse pulse;\n    int tick = 0;\n    while (1) {\n        if (MsgReceivePulse(chid, &pulse, sizeof(pulse), NULL) == 0) {\n            printf("[QNX 8.0] Heartbeat tick #%d (code=%d)\\n", ++tick, pulse.code);\n        }\n    }\n    return EXIT_SUCCESS;\n}\n`;
+    }
+
+    function copyText(elId, btn) {
+      navigator.clipboard.writeText(document.getElementById(elId).textContent).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    function downloadFile(filename, elId) {
+      const blob = new Blob([document.getElementById(elId).textContent], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    generateBuild();
+  </script>
+</body>
+</html>
